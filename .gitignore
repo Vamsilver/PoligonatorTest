@@ -1,0 +1,40 @@
+# Visual Studio / IDE
+.vs/
+.vscode/
+.idea/
+*.sln
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+*.user
+*.xcworkspace
+*.xcodeproj
+
+# Unreal Engine generated & build artifacts
+Binaries/
+Build/
+DerivedDataCache/
+Intermediate/
+Saved/
+LocalDerivedDataCache/
+
+# Compiled binaries and debug symbols
+*.dll
+*.exe
+*.pdb
+*.lib
+*.exp
+*.obj
+*.o
+*.a
+*.so
+*.dylib
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*.dmp
+crashinfo--*

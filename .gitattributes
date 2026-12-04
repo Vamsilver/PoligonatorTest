@@ -1,0 +1,19 @@
+* text=auto
+
+# C++ and build scripts
+*.cpp text
+*.h text
+*.hpp text
+*.inl text
+*.cs text
+*.uproject text
+*.ini text
+*.md text
+*.json text
+
+# Unreal Engine binary assets
+*.uasset binary
+*.umap binary
+*.png binary
+*.jpg binary
+*.wav binary
