@@ -31,3 +31,11 @@
 - `Source/PoligonatorTest/` — минимальный C++-слой: типы (`PollutionDeviceTypes.h`), DataAsset настроек (`UPollutionDeviceSettings`) и интерфейсы (`IDeviceInteractable`, `IPollutionZoneSource`).
 - `Content/PollutionDevice/` — вся геймплейная логика в Blueprints (`BP_DeviceBody`, `BP_DeviceModulePart`, `BP_PowerUnit`, `BP_AirIntake`, `BP_DeviceButton`, `BP_PollutionZone`), сегментный ЖК-экран (`WBP_DeviceDisplay`, `M_DeviceLCDDisplay`, `T_LCD16Seg_Atlas`), HUD (`WBP_DeviceHUD`) и настройки (`DA_PollutionDeviceSettings`).
 - `Content/FirstPerson/` — игрок (`BP_FirstPersonCharacter`), ввод (`IMC_Default`) и тестовая карта `FirstPersonMap`.
+
+## Перспектива развития и масштабирование
+
+Текущая реализация сознательно оптимизирована под наглядный single-player прототип с логикой на Blueprints; при расширении до крупной карты или сетевого режима предусмотрены следующие шаги эволюции без слома текущих контрактов:
+
+- **Индексация зон (`UWorldSubsystem`):** при росте количества зон до десятков/сотен — замена `GetAllActorsWithInterface` на `UWorldSubsystem` с регистрацией активных `IPollutionZoneSource` и пространственным отсечением.
+- **Индивидуальная интенсивность зон и tie-break:** переход от единого потолка `MaxZonePeakValue` к `FMin(PeakValue, MaxZonePeakValue)` в `GetEffectivePeakValue`, а также явный приоритет по типу `EPollutionType` при абсолютно равных показаниях в зоне перекрытия.
+- **C++ и мультиплеер:** перенос конечного автомата (`EDeviceState`, расчёта статистики и таймеров) в реплицируемый C++ `UActorComponent` с `RepNotify` состояний и покрытием C++ Automation Tests, оставляя в Blueprints только визуал, материалы, виджеты и звук.
