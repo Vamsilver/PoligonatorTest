@@ -28,14 +28,14 @@
 
 ## Архитектура и ключевые файлы
 
-- `Source/PoligonatorTest/` — минимальный C++-слой: типы (`PollutionDeviceTypes.h`), DataAsset настроек (`UPollutionDeviceSettings`) и интерфейсы (`IDeviceInteractable`, `IPollutionZoneSource`).
-- `Content/PollutionDevice/` — вся геймплейная логика в Blueprints (`BP_DeviceBody`, `BP_DeviceModulePart`, `BP_PowerUnit`, `BP_AirIntake`, `BP_DeviceButton`, `BP_PollutionZone`), сегментный ЖК-экран (`WBP_DeviceDisplay`, `M_DeviceLCDDisplay`, `T_LCD16Seg_Atlas`), HUD (`WBP_DeviceHUD`) и настройки (`DA_PollutionDeviceSettings`).
-- `Content/FirstPerson/` — игрок (`BP_FirstPersonCharacter`), ввод (`IMC_Default`) и тестовая карта `FirstPersonMap`.
+- `Source/PoligonatorTest/` — базовый C++-слой: типы (`PollutionDeviceTypes.h`), DataAsset настроек (`UPollutionDeviceSettings`), интерфейсы (`IDeviceInteractable`, `IPollutionZoneSource`) и мировой реестр `UPollutionDeviceSubsystem` (`UWorldSubsystem` для учёта активных зон и корпусов приборов без глобальных переборов сцены).
+- `Content/PollutionDevice/` — вся геймплейная логика в Blueprints (`BP_DeviceBody`, `BPI_DeviceBody`, `BP_DeviceModulePart`, `BP_PowerUnit`, `BP_AirIntake`, `BP_DeviceButton`, `BP_PollutionZone` с асинхронной загрузкой кривой затухания), сегментный ЖК-экран (`WBP_DeviceDisplay`, `M_DeviceLCDDisplay`, `T_LCD16Seg_Atlas`), HUD (`WBP_DeviceHUD`) и настройки (`DA_PollutionDeviceSettings`).
+- `Content/FirstPerson/` — игрок (`BP_FirstPersonCharacter` с dirty-проверкой обновлений HUD), контроллер (`BP_FirstPersonPlayerController`), ввод (`IMC_Default`) и тестовая карта `FirstPersonMap`.
 
 ## Перспектива развития и масштабирование
 
-Текущая реализация сознательно оптимизирована под наглядный single-player прототип с логикой на Blueprints; при расширении до крупной карты или сетевого режима предусмотрены следующие шаги эволюции без слома текущих контрактов:
+Реестр активных зон и приборов на базе `UPollutionDeviceSubsystem` (`UWorldSubsystem`), декуплинг модулей через `IDeviceInteractable` / `BPI_DeviceBody`, асинхронная подгрузка кривых и оптимизация обновлений HUD уже реализованы в текущей архитектуре. При расширении проекта до крупной карты или сетевого режима предусмотрены следующие шаги эволюции без слома существующих контрактов:
 
-- **Индексация зон (`UWorldSubsystem`):** при росте количества зон до десятков/сотен — замена `GetAllActorsWithInterface` на `UWorldSubsystem` с регистрацией активных `IPollutionZoneSource` и пространственным отсечением.
+- **Пространственная индексация зон:** расширение существующей `UPollutionDeviceSubsystem` пространственной сеткой (spatial grid / octree) для быстрого отсечения при росте количества `IPollutionZoneSource` до сотен.
 - **Индивидуальная интенсивность зон и tie-break:** переход от единого потолка `MaxZonePeakValue` к `FMin(PeakValue, MaxZonePeakValue)` в `GetEffectivePeakValue`, а также явный приоритет по типу `EPollutionType` при абсолютно равных показаниях в зоне перекрытия.
 - **C++ и мультиплеер:** перенос конечного автомата (`EDeviceState`, расчёта статистики и таймеров) в реплицируемый C++ `UActorComponent` с `RepNotify` состояний и покрытием C++ Automation Tests, оставляя в Blueprints только визуал, материалы, виджеты и звук.
