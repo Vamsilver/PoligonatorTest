@@ -8,6 +8,7 @@
 #include "DeviceInteractable.generated.h"
 
 class AActor;
+class USceneComponent;
 
 UINTERFACE(MinimalAPI, Blueprintable)
 class UDeviceInteractable : public UInterface
@@ -54,4 +55,12 @@ public:
 	/** Returns a short localized prompt describing the available interaction for HUD display. */
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, BlueprintPure = false, Category = "PollutionDevice|Interaction")
 	FText GetInteractionLabel() const;
+
+	/** Outputs the world-space sampling location for modular intake sensors and returns true if provided. */
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, BlueprintPure = false, Category = "PollutionDevice|Interaction")
+	bool GetSamplingWorldLocation(FVector& OutWorldLocation) const;
+
+	/** Attaches a modular device part to the specified socket component on a device body. */
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "PollutionDevice|Interaction")
+	bool AttachToDeviceSocket(USceneComponent* TargetSocket, AActor* DeviceBody);
 };

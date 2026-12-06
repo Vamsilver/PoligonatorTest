@@ -19,8 +19,8 @@ class POLIGONATORTEST_API APoligonatorTestPlayerController : public APlayerContr
 protected:
 
 	/** Input Mapping Context to be used for player input */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input)
-	UInputMappingContext* InputMappingContext;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UInputMappingContext> InputMappingContext;
 
 	// Begin Actor interface
 protected:
